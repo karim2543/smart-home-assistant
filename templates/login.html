@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | LoRa Home Assistance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+</head>
+
+<body class="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center transition-colors duration-500">
+
+<!-- MODE TOGGLE -->
+<div class="absolute top-4 right-4 flex items-center gap-4 bg-gray-200 dark:bg-gray-700 p-2 rounded-lg shadow-lg z-50">
+    <label class="flex items-center gap-1 text-gray-900 dark:text-gray-100">
+        <input type="radio" name="mode" value="light" checked>
+        Light
+    </label>
+    <label class="flex items-center gap-1 text-gray-900 dark:text-gray-100">
+        <input type="radio" name="mode" value="dark">
+        Dark
+    </label>
+</div>
+
+<script>
+    const radios = document.querySelectorAll('input[name="mode"]');
+    radios.forEach(radio => {
+        radio.addEventListener('change', () => {
+            if (radio.value === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    });
+</script>
+
+<div class="w-full h-screen">
+
+    <!-- MOBILE -->
+    <div class="flex flex-col w-full h-full lg:hidden">
+        <div class="w-full h-1/2 relative">
+            <img src="/static/img/splash.jpg"
+                 class="w-full h-full object-cover transition-transform duration-700 ease-in-out hover:scale-105">
+        </div>
+
+        <div class="w-full h-1/2 flex flex-col items-center justify-center bg-white dark:bg-gray-800 p-6 text-center">
+            <h1 class="text-7xl font-bold mb-6 text-gray-800 dark:text-gray-100">Login</h1>
+
+            {% if error %}
+                <p class="text-red-500 text-3xl mb-4">{{ error }}</p>
+            {% endif %}
+
+            <form action="/login" method="POST" class="flex flex-col items-center w-full px-6">
+                <input type="text" name="username" placeholder="Username"
+                       class="mb-4 p-4 w-full text-2xl rounded-lg border bg-gray-100 dark:bg-gray-700">
+                <input type="password" name="password" placeholder="Password"
+                       class="mb-4 p-4 w-full text-2xl rounded-lg border bg-gray-100 dark:bg-gray-700">
+
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-12 py-8 rounded-lg shadow-lg text-4xl">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLET -->
+    <div class="hidden md:flex lg:hidden flex-col w-full h-full">
+        <div class="w-full h-1/2 relative">
+            <img src="/static/img/splash.jpg"
+                 class="w-full h-full object-cover transition-transform duration-700 ease-in-out hover:scale-105">
+        </div>
+
+        <div class="w-full h-1/2 flex flex-col items-center justify-center bg-white dark:bg-gray-800 p-8 text-center">
+            <h1 class="text-5xl font-bold mb-5">Login</h1>
+
+            {% if error %}
+                <p class="text-red-500 text-2xl mb-4">{{ error }}</p>
+            {% endif %}
+
+            <form action="/login" method="POST" class="flex flex-col items-center w-full px-10">
+                <input type="text" name="username" placeholder="Username"
+                       class="mb-4 p-3 w-full text-xl rounded-lg border bg-gray-100 dark:bg-gray-700">
+                <input type="password" name="password" placeholder="Password"
+                       class="mb-4 p-3 w-full text-xl rounded-lg border bg-gray-100 dark:bg-gray-700">
+
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-12 py-6 rounded-lg shadow-lg text-3xl">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DESKTOP -->
+    <div class="hidden lg:flex w-full h-full flex-row">
+        <div class="w-1/2 relative">
+            <img src="/static/img/splash.jpg"
+                 class="w-full h-full object-cover transition-transform duration-700 ease-in-out hover:scale-105">
+        </div>
+
+        <div class="w-1/2 flex flex-col items-center justify-center bg-white dark:bg-gray-800 p-10 text-center">
+            <h1 class="text-4xl font-bold mb-6">Login</h1>
+
+            {% if error %}
+                <p class="text-red-500 text-xl mb-4">{{ error }}</p>
+            {% endif %}
+
+            <form action="/login" method="POST" class="flex flex-col items-center w-3/4 px-12">
+                <input type="text" name="username" placeholder="Username"
+                       class="mb-4 p-2 w-full text-lg rounded-lg border bg-gray-100 dark:bg-gray-700">
+                <input type="password" name="password" placeholder="Password"
+                       class="mb-4 p-2 w-full text-lg rounded-lg border bg-gray-100 dark:bg-gray-700">
+
+                <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-10 py-6 rounded-lg shadow-lg text-2xl">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

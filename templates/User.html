@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-4">Users Management</h2>
+
+<button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded mb-4"
+        onclick="addUserCard()">
+    + New User
+</button>
+
+<div id="users-box" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+{% for u in users %}
+
+<div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+
+    <input type="hidden" id="id_{{ u.id }}" value="{{ u.id }}">
+
+    <!-- NAME -->
+    <label class="text-sm">Username</label>
+    <input id="name_{{ u.id }}"
+           value="{{ u.name }}"
+           class="w-full p-2 rounded border dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+
+    <!-- PASSWORD -->
+    <label class="text-sm mt-2">New Password</label>
+    <input type="password"
+           id="password_{{ u.id }}"
+           placeholder="Leave empty to keep same"
+           class="w-full p-2 rounded border dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+
+    <!-- CREATED -->
+    <div class="text-xs text-gray-500 mt-2">
+        Created: {{ u.created_at }}
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="flex gap-2 mt-4">
+
+        <button class="bg-blue-600 hover:bg-blue-700 text-white w-1/2 py-2 rounded"
+                onclick="saveUser('{{ u.id }}')">
+            Save
+        </button>
+
+        <button class="bg-red-600 hover:bg-red-700 text-white w-1/2 py-2 rounded"
+                onclick="deleteUser('{{ u.id }}')">
+            Delete
+        </button>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<script>
+
+/* =========================
+   ADD NEW USER CARD
+========================= */
+function addUserCard() {
+
+    const box = document.getElementById("users-box");
+    const tempId = "tmp_" + Date.now();
+
+    const div = document.createElement("div");
+    div.className = "bg-white dark:bg-gray-800 rounded-xl shadow p-4";
+
+    div.innerHTML = `
+        <input type="hidden" id="id_${tempId}" value="">
+
+        <label class="text-sm">Username</label>
+        <input id="name_${tempId}"
+               class="w-full p-2 rounded border dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+
+        <label class="text-sm mt-2">Password</label>
+        <input type="password"
+               id="password_${tempId}"
+               class="w-full p-2 rounded border dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+
+        <button class="bg-blue-600 hover:bg-blue-700 text-white w-full py-2 rounded mt-4"
+                onclick="saveUser('${tempId}')">
+            Save
+        </button>
+    `;
+
+    box.prepend(div);
+}
+
+/* =========================
+   SAVE USER (CREATE / UPDATE)
+========================= */
+async function saveUser(id) {
+
+    const payload = {
+        id: document.getElementById(`id_${id}`).value || null,
+        name: document.getElementById(`name_${id}`).value,
+        password: document.getElementById(`password_${id}`).value
+    };
+
+    const res = await fetch("/api/user/save", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        location.reload();
+    } else {
+        alert(data.message || "Error saving user");
+    }
+}
+
+/* =========================
+   DELETE USER
+========================= */
+async function deleteUser(id) {
+
+    if (!confirm("Delete this user?")) return;
+
+    await fetch(`/api/user/${id}/delete`, {
+        method: "POST"
+    });
+
+    location.reload();
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,215 @@
+# ============================================================
+# REQUIREMENTS POUR WINDOWS 10/11 (64 bits)
+# Environnement recommandé : Python 3.10.x 64 bits
+# Installation : py -3.10 -m pip install -r requirements-windows.txt
+#
+# Ce fichier reprend les distributions Python présentes dans la
+# liste fournie. Les bibliothèques système Linux/Conda (libgcc,
+# alsa-lib, Xorg, Qt natif, etc.) ne sont pas des paquets pip Windows.
+#
+# Ajustements de compatibilité pour une installation pip Windows :
+# - OpenCV 4.11 + NumPy 1.26, car OpenCV 4.13 via PyPI requiert NumPy 2.x.
+# - Transformers 4.44.2 + Tokenizers 0.19.1 + Hub 0.25.2 pour
+#   éviter le couple incompatible Transformers 5.x / TTS 0.22.0.
+# - Triton et les paquets CUDA Linux ne sont pas inclus ; PyTorch est
+#   installé pour Windows selon l'architecture de la machine.
+# - Les doublons/variantes comme smart_open, typing_extensions et
+#   typer-slim sont représentés par une seule distribution cohérente.
+# ============================================================
+
+# --- Application web et communication ---
+Flask==3.1.3
+Flask-SocketIO==5.6.1
+Werkzeug==3.1.8
+Jinja2==3.1.6
+itsdangerous==2.2.0
+blinker==1.9.0
+click==8.3.2
+requests==2.32.5
+urllib3==2.6.3
+certifi==2026.2.25
+charset-normalizer==3.4.4
+idna==3.11
+python-engineio==4.13.1
+python-socketio==5.16.1
+anyio==4.13.0
+sniffio==1.3.1
+bidict==0.23.1
+simple-websocket==1.1.0
+wsproto==1.3.2
+h11==0.16.0
+
+# --- Vision par ordinateur, calcul scientifique et tableaux ---
+numpy==1.26.4
+opencv-python==4.11.0.86
+Pillow==12.2.0
+pandas==1.5.3
+matplotlib==3.8.4
+contourpy==1.2.1
+cycler==0.12.1
+fonttools==4.62.1
+kiwisolver==1.5.0
+pyparsing==3.3.2
+scipy==1.11.4
+scikit-learn==1.7.2
+joblib==1.5.3
+threadpoolctl==3.6.0
+PySide6==6.10.2
+openvino==2026.1.0
+openvino-telemetry==2025.2.0
+networkx==2.8.8
+sympy==1.14.0
+mpmath==1.3.0
+psutil==7.2.2
+
+# --- NLP, embeddings et traitement du langage ---
+spacy==3.8.14
+spacy-legacy==3.0.12
+spacy-loggers==1.0.5
+thinc==8.3.13
+blis==1.3.3
+catalogue==2.0.10
+confection==1.3.3
+cymem==2.0.13
+murmurhash==1.0.15
+preshed==3.0.13
+srsly==2.5.3
+wasabi==1.1.3
+weasel==1.0.0
+cloudpathlib==0.23.0
+smart-open==7.5.1
+sentence-transformers==5.4.0
+transformers==4.44.2
+tokenizers==0.19.1
+huggingface-hub==0.25.2
+safetensors==0.7.0
+nltk==3.9.4
+regex==2026.3.32
+unidecode==1.4.0
+anyascii==0.3.3
+jieba==0.42.1
+pypinyin==0.55.0
+jamo==0.4.1
+hangul-romanize==0.1.0
+sudachipy==0.6.10
+sudachidict-core==20260116
+pynndescent==0.6.0
+umap-learn==0.5.7
+
+# --- Reconnaissance vocale, synthèse vocale et audio ---
+openai-whisper==20250625
+audioread==3.1.0
+TTS==0.22.0
+trainer==0.0.36
+coqpit==0.0.17
+encodec==0.1.1
+librosa==0.10.0
+soundfile==0.13.1
+soxr==1.0.0
+numba==0.65.0
+llvmlite==0.47.0
+pyttsx3==2.99
+comtypes==1.4.15
+simpleaudio==1.0.4
+pyserial==3.5
+
+# Dépendances de TTS / phonétisation et langues
+bangla==0.0.5
+bnnumerizer==0.0.2
+g2pkk==0.1.2
+gruut==2.2.3
+gruut-ipa==0.13.0
+gruut-lang-de==2.0.1
+gruut-lang-en==2.0.1
+gruut-lang-es==2.0.1
+gruut-lang-fr==2.0.2
+inflect==7.5.0
+num2words==0.5.14
+pysbd==0.3.4
+python-crfsuite==0.9.12
+
+# PyTorch (versions coordonnées). Pour une installation CPU uniquement,
+# consulte la commande Windows de PyTorch indiquée dans le README du projet.
+torch==2.11.0
+torchaudio==2.11.0
+
+# --- Dépendances Python complémentaires issues de l'environnement fourni ---
+absl-py==2.4.0
+aiohappyeyeballs==2.6.1
+aiohttp==3.13.5
+aiosignal==1.4.0
+annotated-doc==0.0.4
+annotated-types==0.7.0
+async-timeout==5.0.1
+attrs==26.1.0
+Babel==2.18.0
+backports.zstd==1.3.0
+Brotli==1.2.0
+cffi==2.0.0
+pycparser==3.0
+cloudpickle==3.1.2
+colorama==0.4.6
+Cython==3.2.4
+dateparser==1.1.8
+decorator==5.2.1
+docopt==0.6.2
+einops==0.8.2
+exceptiongroup==1.3.1
+filelock==3.25.2
+frozenlist==1.8.0
+propcache==0.4.1
+yarl==1.23.0
+fsspec==2026.3.0
+grpcio==1.80.0
+h2==4.3.0
+hpack==4.1.0
+httpcore==1.0.9
+httpx==0.28.1
+hyperframe==6.1.0
+jsonlines==1.2.0
+lazy-loader==0.5
+Markdown==3.10.2
+markdown-it-py==4.0.0
+MarkupSafe==3.0.3
+mdurl==0.1.2
+more-itertools==11.0.1
+msgpack==1.1.2
+multidict==6.7.1
+munkres==1.1.4
+packaging==25.0
+platformdirs==4.9.6
+pooch==1.9.0
+protobuf==7.34.1
+pydantic==2.12.5
+pydantic-core==2.41.5
+Pygments==2.20.0
+PySocks==1.7.1
+python-dateutil==2.9.0.post0
+pytz==2026.1.post1
+PyYAML==6.0.3
+rich==14.3.3
+setuptools==81.0.0
+shellingham==1.5.4
+six==1.17.0
+tensorboard==2.20.0
+tensorboard-data-server==0.7.2
+tiktoken==0.12.0
+tornado==6.5.5
+tqdm==4.67.3
+typeguard==4.5.1
+typer==0.24.1
+typing-extensions==4.15.0
+typing-inspection==0.4.2
+tzlocal==5.3.1
+tzdata==2026.1
+ujson==5.12.0
+wrapt==2.1.2
+
+# Paquets de l'environnement Linux qui ne sont pas repris comme dépendances Windows :
+# - paquets natifs Conda : alsa-lib, cairo, dbus, ffmpeg, libgcc, Qt natif, Xorg, etc.
+# - accélération Linux/CUDA : cuda-bindings, cuda-pathfinder, triton et nvidia-* ;
+#   pour un GPU NVIDIA Windows, choisir la commande adaptée sur le site PyTorch.
+# - hf-xet==1.4.3 n'est pas épinglé car le fichier utilise huggingface-hub 0.25.2.
+# - typer-slim==0.24.0 n'est pas épinglé pour éviter un chevauchement avec typer.
+# Le binaire ffmpeg est requis pour Whisper mais s'installe séparément sous Windows ;
+# ffmpeg (programme système) n'est donc pas une ligne pip dans ce fichier.

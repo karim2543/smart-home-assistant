@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Home Chatroom{% endblock %}
+
+{% block content %}
+
+<style>
+/* (UNCHANGED CSS) */
+.content {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 0 !important;
+}
+
+.chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #eef2f7;
+}
+
+.messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.message {
+    max-width: 60%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 10px;
+    word-wrap: break-word;
+}
+
+.user {
+    background: #007bff;
+    color: white;
+    align-self: flex-end;
+}
+
+.bot {
+    background: #e4e6eb;
+    align-self: flex-start;
+}
+
+.input-box {
+    display: flex;
+    padding: 10px;
+    border-top: 1px solid #ccc;
+    background: white;
+    align-items: center;
+}
+
+.input-box input {
+    flex: 1;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.input-box button {
+    margin-left: 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.input-box button svg {
+    width: 36px;
+    height: 36px;
+    fill: #007bff;
+    transition: transform 0.2s ease;
+}
+
+.input-box button svg:hover {
+    transform: scale(1.1);
+}
+
+/* Mic shimmering indicator */
+.mic-active {
+    position: relative;
+}
+
+.mic-active::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,0,0,0.3);
+    animation: pulse 1s infinite;
+    z-index: -1;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.5); opacity: 0.3; }
+    100% { transform: scale(1); opacity: 0.7; }
+}
+</style>
+
+<div class="chat-container">
+    <div class="messages" id="messages"></div>
+
+    <div class="input-box">
+        <input type="text" id="input" placeholder="Type a message...">
+
+        <!-- ✅ Voice checkbox -->
+        <label style="margin-left:10px; font-size:14px;">
+            <input type="checkbox" id="voiceToggle">
+            Voice
+        </label>
+
+        <!-- Mic Button -->
+        <button id="micBtn" title="Hold to talk">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+                <path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V21H9v2h6v-2h-3v-3.08A7 7 0 0 0 19 11z"/>
+            </svg>
+        </button>
+
+        <!-- Send Button -->
+        <button id="sendBtn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let mediaRecorder;
+let audioChunks = [];
+let audioUnlocked = false;
+
+// =====================
+// UNLOCK AUDIO (fix autoplay)
+// =====================
+document.addEventListener("click", () => {
+    audioUnlocked = true;
+}, { once: true });
+
+// =====================
+// AUDIO PLAY
+// =====================
+function playAudio(url){
+    if(!audioUnlocked){
+        console.log("Audio blocked until user interacts");
+        return;
+    }
+
+    const audio = new Audio(url);
+    audio.preload = "auto";
+
+    audio.play().catch(err => {
+        console.log("Play error:", err);
+    });
+}
+
+// =====================
+// CHAT
+// =====================
+function addMessage(text, sender){
+    const msg = document.createElement("div");
+    msg.classList.add("message", sender);
+    msg.innerText = text;
+    const box = document.getElementById("messages");
+    box.appendChild(msg);
+    box.scrollTop = box.scrollHeight;
+}
+
+function sendMessage(){
+    const input = document.getElementById("input");
+    const text = input.value.trim();
+    if(!text) return;
+
+    const voiceEnabled = document.getElementById("voiceToggle").checked;
+
+    addMessage(text, "user");
+
+    fetch("/chatroom/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            message: text,
+            voice: voiceEnabled   // ✅ send flag
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        addMessage(data.response, "bot");
+
+        if(data.audio && voiceEnabled){
+            playAudio(data.audio);
+        }
+    })
+    .catch(() => addMessage("Error connecting to server", "bot"));
+
+    input.value="";
+}
+
+document.getElementById("input").addEventListener("keypress", function(e){
+    if(e.key==="Enter") sendMessage();
+});
+
+// =====================
+// VOICE RECORDING
+// =====================
+const micBtn = document.getElementById("micBtn");
+
+micBtn.addEventListener("mousedown", startRecording);
+micBtn.addEventListener("mouseup", stopRecording);
+micBtn.addEventListener("touchstart", startRecording);
+micBtn.addEventListener("touchend", stopRecording);
+
+async function startRecording(){
+    if(micBtn.classList.contains("mic-active")) return;
+
+    micBtn.classList.add("mic-active");
+    audioChunks = [];
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+            if(e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.start();
+    } catch(err){
+        addMessage("Microphone denied", "bot");
+        micBtn.classList.remove("mic-active");
+    }
+}
+
+function stopRecording(){
+    if(!mediaRecorder || mediaRecorder.state !== "recording") return;
+
+    mediaRecorder.stop();
+    micBtn.classList.remove("mic-active");
+
+    mediaRecorder.onstop = async () => {
+        const blob = new Blob(audioChunks, { type: 'audio/wav' });
+        const formData = new FormData();
+        formData.append("audio", blob, "voice.wav");
+
+        try {
+            const res = await fetch("/chatroom/voice", {
+                method:"POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if(data.text) addMessage("🎤 " + data.text, "user");
+            addMessage(data.response || "No response", "bot");
+
+            if(data.audio){
+                playAudio(data.audio);
+            }
+
+        } catch(err){
+            addMessage("Voice request failed", "bot");
+        }
+    };
+}
+</script>
+{% endblock %}

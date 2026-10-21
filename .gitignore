@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Configuration locale de VS Code
+.vscode/
+
+# Fichiers système
+Thumbs.db
+.DS_Store
+
+# DataBase
+*.db.bak

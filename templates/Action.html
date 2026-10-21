@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Actions Mapping</h2>
+
+<button class="btn btn-success mt-2 mb-3" onclick="addCard()">
+    + New Action
+</button>
+
+<div id="actions-box" class="row mt-3">
+
+{% for a in actions %}
+
+    <div class="col-md-4 mb-3">
+
+        <div class="card p-3">
+
+            <!-- hidden DB ID -->
+            <input type="hidden" id="id_{{ a.id }}" value="{{ a.id }}">
+
+            <!-- CAMERA -->
+            <label>Camera</label>
+            <select class="form-select" id="cam_{{ a.id }}">
+                {% for c in cameras %}
+                    <option value="{{ c.id }}"
+                        {% if c.id == a.cam_id %}selected{% endif %}>
+                        {{ c.designation or ("Cam " ~ c.id) }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <!-- PERSON -->
+            <label class="mt-2">Person</label>
+            <select class="form-select" id="person_{{ a.id }}">
+                {% for p in persons %}
+                    <option value="{{ p.id }}"
+                        {% if p.id == a.person_id %}selected{% endif %}>
+                        {{ p.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <!-- DEVICE -->
+            <label class="mt-2">Device</label>
+            <select class="form-select" id="device_{{ a.id }}">
+                <option value="">None</option>
+                {% for d in devices %}
+                    <option value="{{ d.id }}"
+                        {% if a.device_id and d.id == a.device_id %}selected{% endif %}>
+                        {{ d.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <!-- EVENT -->
+            <label class="mt-2">Event</label>
+            <select class="form-select" id="event_{{ a.id }}">
+                <option value="appearance" {% if a.event == "appearance" %}selected{% endif %}>
+                    APPEARANCE
+                </option>
+                <option value="disappearance" {% if a.event == "disappearance" %}selected{% endif %}>
+                    DISAPPEARANCE
+                </option>
+            </select>
+
+            <!-- ACTION -->
+            <label class="mt-2">Action</label>
+            <select class="form-select" id="action_{{ a.id }}">
+                <option value="">None</option>
+                <option value="TOGGLE" {% if a.action == "TOGGLE" %}selected{% endif %}>TOGGLE</option>
+                <option value="ON" {% if a.action == "ON" %}selected{% endif %}>ON</option>
+                <option value="OFF" {% if a.action == "OFF" %}selected{% endif %}>OFF</option>
+            </select>
+
+            <!-- BUTTONS -->
+            <div class="d-flex gap-2 mt-3">
+
+                <button class="btn btn-primary w-50"
+                        onclick="saveAction('{{ a.id }}')">
+                    Save
+                </button>
+
+                <button class="btn btn-danger w-50"
+                        onclick="deleteAction('{{ a.id }}')">
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+{% endfor %}
+
+</div>
+
+<script>
+
+/* =========================
+   CREATE EMPTY CARD (UI ONLY)
+========================= */
+function addCard() {
+
+    const box = document.getElementById("actions-box");
+    const tempId = "tmp_" + Date.now();
+
+    const div = document.createElement("div");
+    div.className = "col-md-4 mb-3";
+
+    div.innerHTML = `
+        <div class="card p-3">
+
+            <input type="hidden" id="id_${tempId}" value="">
+
+            <!-- CAMERA -->
+            <label>Camera</label>
+            <select class="form-select" id="cam_${tempId}">
+                {% for c in cameras %}
+                    <option value="{{ c.id }}">
+                        {{ c.designation or ("Cam " ~ c.id) }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <!-- PERSON -->
+            <label class="mt-2">Person</label>
+            <select class="form-select" id="person_${tempId}">
+                {% for p in persons %}
+                    <option value="{{ p.id }}">{{ p.name }}</option>
+                {% endfor %}
+            </select>
+
+            <!-- DEVICE -->
+            <label class="mt-2">Device</label>
+            <select class="form-select" id="device_${tempId}">
+                <option value="">None</option>
+                {% for d in devices %}
+                    <option value="{{ d.id }}">{{ d.name }}</option>
+                {% endfor %}
+            </select>
+
+            <!-- EVENT -->
+            <label class="mt-2">Event</label>
+            <select class="form-select" id="event_${tempId}">
+                <option value="appearance">appearance</option>
+                <option value="disappearance">disappearance</option>
+            </select>
+
+            <!-- ACTION -->
+            <label class="mt-2">Action</label>
+            <select class="form-select" id="action_${tempId}">
+                <option value="">None</option>
+                <option value="TOGGLE">TOGGLE</option>
+                <option value="ON">ON</option>
+                <option value="OFF">OFF</option>
+            </select>
+
+            <button class="btn btn-primary mt-3 w-100"
+                    onclick="saveAction('${tempId}')">
+                Save
+            </button>
+
+        </div>
+    `;
+
+    box.prepend(div);
+}
+
+
+/* =========================
+   SAVE (UPSERT)
+========================= */
+async function saveAction(id) {
+
+    const payload = {
+        id: document.getElementById(`id_${id}`).value || null,
+        cam_id: document.getElementById(`cam_${id}`).value,
+        person_id: document.getElementById(`person_${id}`).value,
+        device_id: document.getElementById(`device_${id}`).value || null,
+        event: document.getElementById(`event_${id}`).value,
+        action: document.getElementById(`action_${id}`).value
+    };
+
+    const res = await fetch("/api/action/save", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        location.reload();
+    } else {
+        alert(data.message || "Error saving action");
+    }
+}
+
+
+/* =========================
+   DELETE
+========================= */
+async function deleteAction(id) {
+
+    if (!confirm("Delete this action?")) return;
+
+    await fetch(`/api/action/${id}/delete`, {
+        method: "POST"
+    });
+
+    location.reload();
+}
+
+</script>
+
+{% endblock %}

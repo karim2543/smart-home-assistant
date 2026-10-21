@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cam Settings</title>
+
+    <style>
+        body {
+            background: #0f0f0f;
+            color: white;
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: #1c1c1c;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        button {
+            margin: 5px;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+
+        input {
+            padding: 6px;
+            width: 70%;
+        }
+
+        .mode {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Camera Settings</h2>
+
+<div id="grid" class="grid"></div>
+
+<script>
+
+async function loadCameras() {
+    const res = await fetch("/ai/camera_status");
+    const data = await res.json();
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+
+    for (let id in data) {
+        const cam = data[id];
+
+        grid.innerHTML += `
+        <div class="card">
+            <h3>Camera ${id}</h3>
+
+            <div class="mode">Mode: ${cam.mode}</div>
+
+            <!-- LIVE FRAME FROM YOUR BUFFER -->
+            <img src="/camera/${id}/frame?ts=${Date.now()}" />
+
+            <!-- MODE CONTROL -->
+            <div>
+                <button onclick="setMode(${id}, 'standby')">Standby</button>
+                <button onclick="setMode(${id}, 'detection')">Detection</button>
+            </div>
+
+            <!-- ENROLLMENT -->
+            <div>
+                <input id="name-${id}" placeholder="Person name" />
+                <button onclick="enroll(${id})">Enroll</button>
+            </div>
+        </div>
+        `;
+    }
+}
+
+async function setMode(id, mode) {
+    await fetch(`/camera/${id}/mode`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({mode})
+    });
+
+    loadCameras();
+}
+
+async function enroll(id) {
+    const name = document.getElementById("name-" + id).value;
+
+    await fetch(`/camera/${id}/enrollment`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name})
+    });
+
+    loadCameras();
+}
+
+setInterval(loadCameras, 2000);
+loadCameras();
+
+</script>
+
+</body>
+</html>

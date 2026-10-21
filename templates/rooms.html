@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-3">Rooms</h2>
+
+<button class="btn btn-success mb-3" onclick="addRoomCard()">
+    + New Room
+</button>
+
+<div id="rooms-box" class="row">
+
+{% for r in rooms %}
+<div class="col-md-4 mb-3">
+
+    <div class="card p-3">
+
+        <input type="hidden" id="id_{{ r.id }}" value="{{ r.id }}">
+
+        <!-- NAME -->
+        <label>Room Name</label>
+        <input type="text"
+               id="name_{{ r.id }}"
+               class="form-control"
+               value="{{ r.name }}">
+
+        <!-- ACTIONS -->
+        <div class="d-flex gap-2 mt-3">
+
+            <button class="btn btn-primary w-50"
+                    onclick="saveRoom('{{ r.id }}')">
+                Save
+            </button>
+
+            <button class="btn btn-danger w-50"
+                    onclick="deleteRoom('{{ r.id }}')">
+                Delete
+            </button>
+
+        </div>
+
+        <!-- OPEN ROOM -->
+        <a href="/room/{{ r.id }}"
+           class="btn btn-outline-dark mt-2 w-100">
+            Open
+        </a>
+
+    </div>
+
+</div>
+{% endfor %}
+
+</div>
+
+<script>
+
+/* =========================
+   ADD NEW CARD
+========================= */
+function addRoomCard() {
+
+    const box = document.getElementById("rooms-box");
+    const tempId = "tmp_" + Date.now();
+
+    const div = document.createElement("div");
+    div.className = "col-md-4 mb-3";
+
+    div.innerHTML = `
+        <div class="card p-3">
+
+            <input type="hidden" id="id_${tempId}" value="">
+
+            <label>Room Name</label>
+            <input type="text" id="name_${tempId}" class="form-control">
+
+            <button class="btn btn-primary mt-3 w-100"
+                    onclick="saveRoom('${tempId}')">
+                Save
+            </button>
+
+        </div>
+    `;
+
+    box.prepend(div);
+}
+
+
+/* =========================
+   SAVE (CREATE / UPDATE)
+========================= */
+async function saveRoom(id) {
+
+    const payload = {
+        id: document.getElementById(`id_${id}`).value || null,
+        name: document.getElementById(`name_${id}`).value
+    };
+
+    const res = await fetch("/api/room/save", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        location.reload();
+    } else {
+        alert(data.message || "Error saving room");
+    }
+}
+
+
+/* =========================
+   DELETE
+========================= */
+async function deleteRoom(id) {
+
+    if (!confirm("Delete this room?")) return;
+
+    await fetch(`/api/room/${id}/delete`, {
+        method: "POST"
+    });
+
+    location.reload();
+}
+
+</script>
+
+{% endblock %}

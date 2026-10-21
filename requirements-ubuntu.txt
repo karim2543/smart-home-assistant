@@ -1,0 +1,45 @@
+# Dependencies Python pour Ubuntu 24.04
+# Environnement recommande : Python 3.10 (notamment pour TTS==0.22.0)
+# Installation : python -m pip install -r requirements-ubuntu.txt
+
+# --- Application web ---
+Flask==3.1.3
+Flask-SocketIO==5.6.1
+python-socketio==5.16.1
+requests==2.32.5
+
+# --- Vision par ordinateur et calcul scientifique ---
+opencv-python==4.13.0.90
+numpy==1.26.4
+Pillow==12.2.0
+pandas==1.5.3
+matplotlib==3.8.4
+scipy==1.11.4
+scikit-learn==1.7.2
+openvino==2026.1.0
+
+# --- NLP et recherche semantique ---
+sentence-transformers==5.4.0
+spacy==3.8.14
+nltk==3.9.4
+transformers==4.44.2
+huggingface-hub==0.25.2
+
+# --- Reconnaissance vocale et synthese vocale ---
+openai-whisper==20250625
+TTS==0.22.0
+librosa==0.10.0
+soundfile==0.13.1
+pyttsx3==2.99
+simpleaudio==1.0.4
+
+# --- PyTorch CPU : n'a pas besoin de CUDA/NVIDIA ---
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu
+
+# --- Utilitaires ---
+pyserial==3.5
+num2words==0.5.14
+dateparser==1.1.8
+PySide6==6.10.2

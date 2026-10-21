@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-3">Camera Settings</h2>
+<button class="btn btn-success mb-3" onclick="addCamera()">
+    + New Camera
+</button>
+<div id="camera-box" class="row">
+
+{% for c in cameras %}
+<div class="col-md-4 mb-3">
+
+    <div class="card p-3 shadow-sm">
+
+        <input type="hidden" id="id_{{ c.id }}" value="{{ c.id }}">
+
+        <label>Room</label>
+        <select class="form-control mb-2" id="room_{{ c.id }}">
+            {% for r in rooms %}
+                <option value="{{ r.id }}" {% if r.id == c.room_id %}selected{% endif %}>
+                    {{ r.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <label>Path</label>
+        <input type="text" class="form-control mb-2" id="path_{{ c.id }}" value="{{ c.path }}">
+
+        <label>Status</label>
+        <select class="form-control mb-2" id="status_{{ c.id }}">
+            <option value="active" {% if c.status=="active" %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if c.status=="inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+
+        <label>Access Level</label>
+        <select class="form-control mb-2" id="access_{{ c.id }}">
+            <option value="0" {% if c.access_level==0 %}selected{% endif %}>Standby</option>
+            <option value="1" {% if c.access_level==1 %}selected{% endif %}>Detection</option>
+            <option value="2" {% if c.access_level==2 %}selected{% endif %}>Enrollment</option>
+        </select>
+
+        <label>TCP IP</label>
+        <input class="form-control mb-2" id="ip_{{ c.id }}" value="{{ c.tcp_ip }}">
+
+        <label>TCP Port</label>
+        <input class="form-control mb-2" id="port_{{ c.id }}" value="{{ c.tcp_port }}">
+
+        <div class="d-flex gap-2 mt-3">
+
+            <button class="btn btn-primary w-50"
+                    onclick="saveCamera('{{ c.id }}')">
+                Save
+            </button>
+
+            <button class="btn btn-danger w-50"
+                    onclick="deleteCamera('{{ c.id }}')">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+{% endfor %}
+
+</div>
+
+<script>
+const ROOMS = {{ rooms_json | tojson }};
+/* =========================
+   GENERATE ROOM OPTIONS
+========================= */
+function getRoomOptions(selectedId=null) {
+    let html = "";
+    ROOMS.forEach(r => {
+        html += `<option value="${r.id}" ${selectedId == r.id ? "selected" : ""}>
+                    ${r.name}
+                 </option>`;
+    });
+    return html;
+}
+
+/* =========================
+   SAVE CAMERA
+========================= */
+async function saveCamera(id) {
+
+    const payload = {
+        id: document.getElementById(`id_${id}`)?.value || null,
+        room_id: document.getElementById(`room_${id}`).value,
+        path: document.getElementById(`path_${id}`).value,
+        status: document.getElementById(`status_${id}`).value,
+        access_level: document.getElementById(`access_${id}`).value,
+        tcp_ip: document.getElementById(`ip_${id}`).value,
+        tcp_port: document.getElementById(`port_${id}`).value
+    };
+
+    const res = await fetch("/camera/settings/edit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+
+    if (data.status === "ok") {
+        location.reload();
+    } else {
+        alert(data.message || "Error saving camera");
+    }
+}
+
+/* =========================
+   DELETE CAMERA
+========================= */
+async function deleteCamera(id) {
+
+    if (!confirm("Delete this camera?")) return;
+
+    await fetch(`/camera/api/camera/${id}/delete`, {
+        method: "POST"
+    });
+
+    location.reload();
+}
+
+/* =========================
+   ADD NEW CAMERA (UPDATED)
+========================= */
+function addCamera(){
+
+    const box = document.getElementById("camera-box");
+    const tmp = "tmp_" + Date.now();
+
+    const div = document.createElement("div");
+    div.className = "col-md-4 mb-3";
+
+    div.innerHTML = `
+        <div class="card p-3 shadow-sm">
+
+            <input type="hidden" id="id_${tmp}" value="">
+
+            <label>Room</label>
+            <select class="form-control mb-2" id="room_${tmp}">
+                ${getRoomOptions()}
+            </select>
+
+            <label>Path</label>
+            <input class="form-control mb-2" id="path_${tmp}" value="record">
+
+            <label>Status</label>
+            <select class="form-control mb-2" id="status_${tmp}">
+                <option value="active">Active</option>
+                <option value="inactive" selected>Inactive</option>
+            </select>
+
+            <label>Access Level</label>
+            <select class="form-control mb-2" id="access_${tmp}">
+                <option value="0">Standby</option>
+                <option value="1">Detection</option>
+                <option value="2">Enrollment</option>
+            </select>
+
+            <label>TCP IP</label>
+            <input class="form-control mb-2" id="ip_${tmp}">
+
+            <label>TCP Port</label>
+            <input class="form-control mb-2" id="port_${tmp}">
+
+            <button class="btn btn-primary mt-3 w-100"
+                onclick="saveCamera('${tmp}')">
+                Save
+            </button>
+
+        </div>
+    `;
+
+    box.prepend(div);
+}
+</script>
+
+{% endblock %}

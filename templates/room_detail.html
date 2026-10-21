@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">Room: {{ room.name }}</h2>
+
+<!-- Devices Section -->
+<h4 class="mt-3 mb-2">Devices</h4>
+<div class="row g-3">
+{% for d in devices %}
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm hover-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="fs-5">{{ d.name }}</strong>
+                <span class="badge {{ 'bg-success' if d.last_state else 'bg-danger' }}">
+                    {{ 'ON' if d.last_state else 'OFF' }}
+                </span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-sm btn-primary" onclick="toggleDevice('{{ d.id }}')">Toggle</button>
+                <button class="btn btn-sm btn-success" onclick="setDevice('{{ d.id }}',1)">ON</button>
+                <button class="btn btn-sm btn-danger" onclick="setDevice('{{ d.id }}',0)">OFF</button>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+
+<!-- Buttons Section -->
+<h4 class="mt-4 mb-2">Buttons</h4>
+<div class="row g-3">
+{% for item in buttons_with_devices %}
+    {% set b = item.button %}
+    {% set device = item.device %}
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm hover-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="fs-5">{{ b.pin_name }}</strong>
+                {% if device %}
+                    <span class="badge {{ 'bg-success' if device.last_state else 'bg-danger' }}">
+                        Prev: {{ 'ON' if device.last_state else 'OFF' }}
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary">No device</span>
+                {% endif %}
+            </div>
+            <p class="mb-2 text-muted small">
+                Device: {{ device.name if device else 'N/A' }}
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-sm btn-primary" onclick="toggleButton('{{ b.id }}')">Toggle</button>
+                <button class="btn btn-sm btn-success" onclick="setButton('{{ b.id }}',1)">ON</button>
+                <button class="btn btn-sm btn-danger" onclick="setButton('{{ b.id }}',0)">OFF</button>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+
+<script>
+async function toggleDevice(id){
+    await fetch(`/api/device/${id}/toggle`, {method:'POST'});
+    location.reload();
+}
+async function setDevice(id,state){
+    await fetch(`/api/device/${id}/set/${state}`, {method:'POST'});
+    location.reload();
+}
+async function toggleButton(id){
+    await fetch(`/api/button/${id}/toggle`, {method:'POST'});
+    location.reload();
+}
+async function setButton(id,state){
+    await fetch(`/api/button/${id}/set/${state}`, {method:'POST'});
+    location.reload();
+}
+</script>
+{% endblock %}

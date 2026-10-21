@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+<section class="bg-white dark:bg-gray-800 shadow rounded-xl p-4 mb-4">
+  <h2 class="text-xl font-semibold mb-4  text-black dark:text-gray-200">
+    Camera Management
+  </h2>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm border dark:border-gray-700">
+      <thead class="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100">
+        <tr>
+          <th class="p-2 text-left text-gray-800 dark:text-gray-100">ID</th>
+          <th class="p-2 text-left text-gray-800 dark:text-gray-100">Room</th>
+          <th class="p-2 text-left text-gray-800 dark:text-gray-100">Status</th>
+          <th class="p-2 text-left text-gray-800 dark:text-gray-100">Access</th>
+          <th class="p-2 text-left text-gray-800 dark:text-gray-100">Motion</th>
+          <th class="p-2 text-left text-gray-800 dark:text-gray-100">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="cameraTableBody">
+        <!-- JS will populate camera rows dynamically -->
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- DVR Control Panel -->
+<section class="bg-white dark:bg-gray-800 shadow rounded-xl p-4 mb-4">
+  <h2 class="text-xl font-semibold mb-4  text-black dark:text-gray-200">
+    DVR Control Panel
+  </h2>
+
+  <div class="flex flex-wrap gap-6 items-center">
+
+    <!-- Date Picker -->
+    <label class=" text-black dark:text-gray-300 flex items-center gap-2">
+      Date:
+      <input type="date" id="record-date"
+             class="ml-2 px-2 py-1 text-white rounded border dark:bg-gray-800 dark:border-gray-600">
+    </label>
+
+ 
+    <!-- Modern Live / Playback Toggle -->
+    <div class="flex items-center space-x-2">
+      <span class=" text-black dark:text-gray-300 font-medium">Playback</span>
+      
+      <label class="relative inline-flex items-center cursor-pointer">
+        <input type="checkbox" id="streamToggle" class="sr-only" checked>
+        <div class="w-14 h-7 bg-gray-300 dark:bg-gray-600 rounded-full peer-focus:ring-2 peer-focus:ring-blue-500 transition-colors"></div>
+        <div class="absolute left-1 top-1 w-5 h-5 bg-white dark:bg-gray-200 rounded-full shadow-md transform transition-transform duration-200 ease-in-out"
+            id="toggleKnob"></div>
+      </label>
+      
+      <span class=" text-black dark:text-gray-300 font-medium">Live</span>
+    </div>
+
+    <!-- Playback Speed -->
+    <div class="flex gap-2 items-center flex-wrap">
+  <span class=" text-black dark:text-gray-300">Speed:</span>
+  <button class="speed-btn px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+          data-speed="0.5">0.5x</button>
+  <button class="speed-btn px-3 py-1 rounded-md bg-blue-600 text-white active-speed" data-speed="1">1x</button>
+  <button class="speed-btn px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+          data-speed="2">2x</button>
+  <button class="speed-btn px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+          data-speed="4">4x</button>
+  <button class="speed-btn px-3 py-1 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200"
+          data-speed="16">16x</button>
+</div>
+
+
+    <!-- Grid Selection -->
+    <div class="flex items-center gap-2">
+      <span class=" text-black dark:text-gray-300">Grid:</span>
+      <select id="gridSelect"
+              class="px-2 text-white py-1 rounded border dark:bg-gray-800 dark:border-gray-600">
+        <option value="1">1</option>
+        <option value="6">6</option>
+        <option value="9" selected>9</option>
+      </select>
+    </div>
+
+  </div>
+
+<!-- Timeline Bar -->
+<div class="relative mt-4 h-12">
+  <div id="timelineBar" class="h-6 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden flex">
+    <!-- 24 hour segments -->
+  </div>
+  
+  <!-- Hour Labels -->
+  <div id="timelineLabels" class="absolute top-6 left-0 w-full flex text-xs text-black dark:text-gray-300">
+    <!-- 24 labels -->
+  </div>
+  
+  <!-- Cursor -->
+  <div id="timelineCursor" 
+      class="absolute top-0 w-1 h-6 bg-blue-600 rounded left-0 transition-left duration-200">
+  </div>
+</div>
+
+
+
+<!-- Playback Control Buttons -->
+<div id="playbackControls"
+ class="flex items-center justify-center mt-2 gap-2 bg-gray-100 dark:bg-gray-900 rounded-lg py-3 shadow-inner border dark:border-gray-700">
+  <!-- Back 30s -->
+  <button id="backBtn"
+          class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+         fill="currentColor" class="w-6 h-6 text-gray-700 dark:text-gray-200">
+      <path d="M10 19V5l-7 7 7 7zM14 19V5l-7 7 7 7z" />
+    </svg>
+  </button>
+
+  <!-- Play / Pause -->
+  <button id="playPauseBtn"
+          class="p-3 rounded-full bg-blue-600 hover:bg-blue-700 transition">
+    <!-- Play icon (default) -->
+    <svg id="playIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+         fill="white" class="w-6 h-6">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+    <!-- Pause icon (hidden initially) -->
+    <svg id="pauseIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+         fill="white" class="w-6 h-6 hidden">
+      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+    </svg>
+  </button>
+
+  <!-- Forward 30s -->
+  <button id="forwardBtn"
+          class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+         fill="currentColor" class="w-6 h-6 text-gray-700 dark:text-gray-200">
+      <path d="M14 5v14l7-7-7-7zM10 5v14l7-7-7-7z" />
+    </svg>
+  </button>
+</div>
+
+
+
+
+<div id="cameraGridContainer">
+  <!-- Grid 1 -->
+  <div class="camera-grid" id="grid1">
+    <div class="camera-frame" data-index="0">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+  </div>
+
+  <!-- Grid 6 -->
+  <div class="camera-grid hidden grid grid-cols-3 gap-2 mt-6" id="grid6">
+    <div class="camera-frame" data-index="0">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="1">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="2">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="3">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="4">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="5">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+  </div>
+
+  <!-- Grid 9 -->
+  <div class="camera-grid hidden grid grid-cols-3 gap-2 mt-6" id="grid9">
+    <div class="camera-frame" data-index="0">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="1">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="2">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="3">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="4">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="5">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="6">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="7">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+    <div class="camera-frame" data-index="8">
+      <svg viewBox="0 0 200 100" width="100%" height="100%">
+        <rect width="100%" height="100%" fill="#374151"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="16">NOT ESTABLISHED</text>
+      </svg>
+      <img src="" class="hidden w-full h-full object-cover rounded">
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</section>
+
+
+
+
+
+
+<!-- Include external JS -->
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+<style>
+/* Buttons */
+.btn-green { background:#16a34a; color:white; padding:4px 8px; border-radius:6px; }
+.btn-red   { background:#dc2626; color:white; padding:4px 8px; border-radius:6px; }
+.btn-blue  { background:#2563eb; color:white; padding:4px 8px; border-radius:6px; }
+.speed-btn { background:#374151; color:white; padding:4px 8px; border-radius:6px; }
+.active-speed { background:#22c55e; }
+
+/* Camera grid images */
+#cameraGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+}
+
+/* Keep buttons original size, allow wrapping */
+.speed-btn {
+  white-space: nowrap; /* prevent text from breaking */
+}
+
+/* Add slight padding to table cells */
+#cameraTableBody td {
+  padding-left: 5px;
+}
+</style>
+
+{% endblock %}

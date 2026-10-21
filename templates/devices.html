@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-4">All Devices</h2>
+
+<div class="row g-3">
+{% for d in devices %}
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm hover-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="fs-5">{{ d.name }}</strong>
+                <span class="badge {{ 'bg-success' if d.last_state else 'bg-danger' }}">
+                    {{ 'ON' if d.last_state else 'OFF' }}
+                </span>
+            </div>
+            <p class="mb-2 text-muted small">Room: {{ d.room_id }}</p>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-sm btn-primary" onclick="toggleDeviceSingle('{{ d.id }}')">Toggle</button>
+                <button class="btn btn-sm btn-success" onclick="setDeviceSingle('{{ d.id }}',1)">ON</button>
+                <button class="btn btn-sm btn-danger" onclick="setDeviceSingle('{{ d.id }}',0)">OFF</button>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+
+<div class="mt-4 d-flex gap-2">
+    <button class="btn btn-primary btn-sm" onclick="setAllDevices(1)">ON ALL</button>
+    <button class="btn btn-secondary btn-sm" onclick="setAllDevices(0)">OFF ALL</button>
+</div>
+
+<script>
+/* === Single device actions === */
+async function toggleDeviceSingle(id){
+    await fetch(`/api/device/${id}/toggle`, {method:'POST'});
+    location.reload(); // reload juste pour ce device
+}
+
+async function setDeviceSingle(id,state){
+    await fetch(`/api/device/${id}/set/${state}`, {method:'POST'});
+    location.reload(); // reload juste pour ce device
+}
+
+/* === ON ALL / OFF ALL === */
+async function setAllDevices(state){
+    const response = await fetch("/devices_data");
+    const devices = await response.json();
+
+    // envoyer toutes les requêtes en parallèle sans reload individuel
+    await Promise.all(devices.map(d => fetch(`/api/device/${d.id}/set/${state}`, {method:'POST'})));
+
+    // reload une seule fois après toutes les mises à jour
+    location.reload(); 
+}
+</script>
+{% endblock %}

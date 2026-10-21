@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oops! Page Not Found</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="text-center">
+        <!-- Your SVG illustration -->
+        <img
+            src="{{ url_for('static', filename='img/Oops_dark.svg') }}"
+            class="block dark:hidden mx-auto mb-6 w-64 h-64"
+            alt="Oops 404 Light"
+            />
+
+            <img
+            src="{{ url_for('static', filename='img/Oops_Light.svg') }}"
+            class="hidden dark:block mx-auto mb-6 w-64 h-64"
+            alt="Oops 404 Dark"
+            />
+        <p class="text-2xl text-gray-600 dark:text-gray-300 mb-6">
+            Looks like this page doesn't exist.
+        </p>
+
+        <a href="{{ url_for('loginBlueprint.home') }}"
+           class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white font-bold px-8 py-4 rounded-lg shadow-md text-xl transition-colors">
+            Go Back Home
+        </a>
+    </div>
+
+</body>
+</html>

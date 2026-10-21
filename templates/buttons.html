@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Button Mapping</h2>
+
+<div class="row mt-3">
+
+{% for b in buttons %}
+
+    <div class="col-md-4 mb-3">
+        <div class="card p-3">
+
+            <!-- 🔥 NAME + EDIT -->
+            <div class="d-flex gap-2 align-items-center">
+                <input type="text"
+                       class="form-control form-control-sm"
+                       id="name_{{ b.id }}"
+                       value="{{ b.name if b.name else b.pin_name }}">
+
+                <button class="btn btn-sm btn-warning"
+                        onclick="renameButton('{{ b.id }}')">
+                    Rename
+                </button>
+            </div>
+
+            <small class="text-muted mt-2 d-block">
+                Room: {{ b.room_id }}
+            </small>
+
+            <hr>
+
+            <!-- DEVICE SELECT -->
+            <label>Mapped Device</label>
+            <select class="form-select" id="device_{{ b.id }}">
+
+                <option value="">None</option>
+
+                {% for d in devices %}
+                    <option value="{{ d.id }}"
+                        {% if b.action_to_device and (d.id == (b.action_to_device|int)) %}selected{% endif %}>
+                        {{ d.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <!-- ACTION SELECT -->
+            <label class="mt-2">Action</label>
+            <select class="form-select" id="action_{{ b.id }}">
+
+                <option value="TOGGLE" {% if b.action_type == "TOGGLE" %}selected{% endif %}>TOGGLE</option>
+                <option value="ON" {% if b.action_type == "ON" %}selected{% endif %}>ON</option>
+                <option value="OFF" {% if b.action_type == "OFF" %}selected{% endif %}>OFF</option>
+
+            </select>
+
+            <button class="btn btn-primary mt-3"
+                    onclick="saveMapping('{{ b.id }}')">
+                Save Mapping
+            </button>
+
+        </div>
+    </div>
+
+{% endfor %}
+
+</div>
+
+<script>
+async function saveMapping(buttonId){
+
+    const deviceId = document.getElementById(`device_${buttonId}`).value;
+    const action = document.getElementById(`action_${buttonId}`).value;
+
+    await fetch(`/api/button/${buttonId}/map`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            device_id: deviceId || null,
+            action_type: action
+        })
+    });
+
+    location.reload();
+}
+
+
+// 🔥 NEW: rename button
+async function renameButton(buttonId){
+
+    const newName = document.getElementById(`name_${buttonId}`).value;
+
+    const res = await fetch(`/api/button/${buttonId}/rename`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            pin_name: newName
+        })
+    });
+
+    if (!res.ok) {
+        alert("Rename failed");
+        return;
+    }
+
+    location.reload();
+}
+</script>
+
+{% endblock %}
