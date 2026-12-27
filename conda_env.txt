@@ -300,6 +300,7 @@ pysocks                                 1.7.1            pyha55dd90_7           
 python                                  3.10.20          h3c07f61_0_cpython     conda-forge
 python-crfsuite                         0.9.12           pypi_0                 pypi
 python-dateutil                         2.9.0.post0      pyhe01879c_2           conda-forge
+python-dotenv                           1.2.5            pypi_0                 pypi
 python-engineio                         4.13.1           pypi_0                 pypi
 python-socketio                         5.16.1           pypi_0                 pypi
 python-tzdata                           2026.1           pyhd8ed1ab_0           conda-forge

@@ -15,6 +15,8 @@ from Model.Button import Button, get_connection
 from Model.Device import Device
 from Model.Room import Room
 import os 
+from pathlib import Path
+from dotenv import load_dotenv
 import whisper # type: ignore
 import uuid
 import json
@@ -43,8 +45,10 @@ def login_required(f):
         return f(*args, **kwargs)
     return wrapper
 
+load_dotenv(Path(__file__).resolve().parent / ".env", override=False)
+
 app = Flask(__name__)
-secret_key = os.environ.get("FLASK_SECRET_KEY")
+secret_key = os.getenv("FLASK_SECRET_KEY")
 if not secret_key:
     raise RuntimeError("FLASK_SECRET_KEY environment variable is required")
 app.secret_key = secret_key

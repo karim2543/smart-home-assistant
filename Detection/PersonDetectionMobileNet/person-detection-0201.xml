@@ -18135,6 +18135,7 @@
 			<enable_concat_optimization value="False"/>
 			<enable_flattening_nested_params value="False"/>
 			<enable_ssd_gluoncv value="False"/>
+			<extensions value="['/opt/home/sys_k8sworker/workspace/DL-Benchmark/try/convert']"/>
 			<framework value="onnx"/>
 			<input value="image"/>
 			<input_model value="DIR/model.onnx"/>
