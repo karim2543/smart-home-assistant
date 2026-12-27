@@ -44,8 +44,12 @@ def login_required(f):
     return wrapper
 
 app = Flask(__name__)
+secret_key = os.environ.get("FLASK_SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY environment variable is required")
+app.secret_key = secret_key
 socketio = SocketIO(app, cors_allowed_origins="*")
-app.secret_key = None
+
 SERIAL_PORT = None
 ser = None
 ser_lock = threading.Lock()
