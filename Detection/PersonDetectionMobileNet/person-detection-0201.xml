@@ -18135,7 +18135,6 @@
 			<enable_concat_optimization value="False"/>
 			<enable_flattening_nested_params value="False"/>
 			<enable_ssd_gluoncv value="False"/>
-			<extensions value="['<LOCAL_PATH>']"/>
 			<framework value="onnx"/>
 			<input value="image"/>
 			<input_model value="DIR/model.onnx"/>

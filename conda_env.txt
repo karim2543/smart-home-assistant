@@ -1,4 +1,3 @@
-# packages in environment at <LOCAL_PATH>
 #
 # Name                                  Version          Build                  Channel
 _openmp_mutex                           4.5              20_gnu                 conda-forge

@@ -12,3 +12,14 @@ Thumbs.db
 
 # DataBase
 *.db.bak
+
+# Local application data and secrets
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+face_db.json
